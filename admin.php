@@ -27,6 +27,9 @@ $qtd_previsto = 0;
 $fat_mes = 0;
 $ticket_medio = 0;
 $total_atendimentos = 0;
+$fat_hoje = 0;
+$qtd_hoje = 0;
+
 
 if (isset($_SESSION['logado_cilios'])) {
     if (isset($_GET['status']) && isset($_GET['id'])) {
@@ -81,6 +84,28 @@ if (isset($_SESSION['logado_cilios'])) {
         exit;
     }
 
+        if (isset($_POST['editar_procedimento'])) {
+        $id_p = (int) $_POST['id_proc'];
+        $nome = $conn->real_escape_string($_POST['nome']);
+        $descricao = $conn->real_escape_string($_POST['descricao']);
+        $valor = (float) $_POST['valor'];
+        $duracao = $conn->real_escape_string($_POST['duracao']);
+
+        if (!empty($_FILES['foto']['name'])) {
+            if (!is_dir('img')) mkdir('img', 0777, true);
+            $ext = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
+            $nome_arquivo = 'img/proc_' . time() . '.' . $ext;
+            if (move_uploaded_file($_FILES['foto']['tmp_name'], $nome_arquivo)) {
+                $conn->query("UPDATE procedimentos SET nome='$nome', descricao='$descricao', valor='$valor', duracao='$duracao', imagem='$nome_arquivo' WHERE id=$id_p");
+            }
+        } else {
+            $conn->query("UPDATE procedimentos SET nome='$nome', descricao='$descricao', valor='$valor', duracao='$duracao' WHERE id=$id_p");
+        }
+        header("Location: admin.php");
+        exit;
+    }
+
+
     if (isset($_GET['excluir_proc'])) {
         $id_p = (int) $_GET['excluir_proc'];
         $conn->query("DELETE FROM procedimentos WHERE id = $id_p");
@@ -110,6 +135,12 @@ if (isset($_SESSION['logado_cilios'])) {
     $total_geral = $fat_concluido + $fat_previsto;
     $total_atendimentos = $qtd_concluido + $qtd_previsto;
     $ticket_medio = $total_atendimentos > 0 ? ($total_geral / $total_atendimentos) : 0;
+        $hoje_sql = date('Y-m-d');
+    $res_hoje = $conn->query("SELECT SUM(valor) as total, COUNT(*) as qtd FROM agendamentos WHERE status != 'Cancelado' AND data_servico = '$hoje_sql'");
+    $row_hoje = $res_hoje ? $res_hoje->fetch_assoc() : [];
+    $fat_hoje = $row_hoje['total'] ?? 0;
+    $qtd_hoje = $row_hoje['qtd'] ?? 0;
+
 }
 ?>
 
@@ -125,7 +156,7 @@ if (isset($_SESSION['logado_cilios'])) {
         .login-wrap { display: flex; justify-content: center; align-items: center; height: 90vh; }
         .login-box { background: #fff; padding: 36px; border-radius: 16px; border: 1px solid #EAE0DC; width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
         .top { max-width: 1120px; margin: 0 auto 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-        .stats-grid { max-width: 1120px; margin: 0 auto 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .stats-grid { max-width: 1120px; margin: 0 auto 24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
         .stat-card { background: #fff; padding: 18px 20px; border-radius: 14px; border: 1px solid #EAE0DC; box-shadow: 0 4px 12px rgba(58,46,43,0.03); }
         .stat-card span { font-size: 12px; color: #7D6D68; font-weight: 600; display: block; margin-bottom: 6px; }
         .stat-card strong { font-size: 22px; color: #3A2E2B; display: block; }
@@ -170,7 +201,13 @@ if (isset($_SESSION['logado_cilios'])) {
         </div>
     </div>
 
-    <div class="stats-grid">
+        <div class="stats-grid">
+        <div class="stat-card" style="border-left: 4px solid #E67E22;">
+            <span>☀️ Faturamento Diário</span>
+            <strong style="color: #E67E22;">R$ <?= number_format($fat_hoje, 2, ',', '.') ?></strong>
+            <small>Hoje (<?= date('d/m') ?>) • <?= $qtd_hoje ?> atendimento(s)</small>
+        </div>
+
         <div class="stat-card" style="border-left: 4px solid #2E7D32;">
             <span>✅ Faturamento Concluído</span>
             <strong style="color: #2E7D32;">R$ <?= number_format($fat_concluido, 2, ',', '.') ?></strong>
@@ -195,6 +232,7 @@ if (isset($_SESSION['logado_cilios'])) {
             <small>Média por cliente (<?= $total_atendimentos ?> ativo(s))</small>
         </div>
     </div>
+
 
     <div class="card">
         <h2>📅 Agendamentos das Clientes</h2>
@@ -222,12 +260,19 @@ if (isset($_SESSION['logado_cilios'])) {
                     <td><small><?= $row['observacoes'] ? htmlspecialchars($row['observacoes']) : '-' ?></small></td>
                     <td>R$ <?= number_format($row['valor'], 2, ',', '.') ?></td>
                     <td><span class="badge <?= $row['status'] ?>"><?= $row['status'] ?></span></td>
+                
                     <td>
                         <a href="https://wa.me<?= $tel_limpo ?>?text=<?= $msg_lembrete ?>" target="_blank" class="btn" style="background:#25D366;">WhatsApp</a>
-                        <a href="admin.php?status=Concluido&id=<?= $row['id'] ?>" class="btn" style="background:#2E7D32;">Concluir</a>
-                        <a href="admin.php?status=Cancelado&id=<?= $row['id'] ?>" class="btn" style="background:#E65100;">Cancelar</a>
+                        <?php if ($row['status'] === 'Cancelado'): ?>
+                            <a href="admin.php?status=Confirmado&id=<?= $row['id'] ?>" class="btn" style="background:#1565C0;">Reativar</a>
+                        <?php else: ?>
+                            <a href="admin.php?status=Concluido&id=<?= $row['id'] ?>" class="btn" style="background:#2E7D32;">Concluir</a>
+                            <a href="admin.php?status=Cancelado&id=<?= $row['id'] ?>" class="btn" style="background:#E65100;">Cancelar</a>
+                        <?php endif; ?>
                         <a href="admin.php?excluir_ag=<?= $row['id'] ?>" onclick="return confirm('Apagar este registro definitivamente?')" class="btn" style="background:#C62828;">Excluir</a>
                     </td>
+
+
                 </tr>
                 <?php endwhile; endif; ?>
             </tbody>
@@ -249,17 +294,34 @@ if (isset($_SESSION['logado_cilios'])) {
             <thead>
                 <tr><th>Procedimento</th><th>Descrição</th><th>Duração</th><th>Valor</th><th>Ação</th></tr>
             </thead>
-            <tbody>
+                       <tbody>
                 <?php if ($procedimentos): while ($p = $procedimentos->fetch_assoc()): ?>
                 <tr>
                     <td><strong><?= htmlspecialchars($p['nome']) ?></strong></td>
                     <td><?= htmlspecialchars($p['descricao']) ?></td>
                     <td><?= htmlspecialchars($p['duracao']) ?></td>
                     <td>R$ <?= number_format($p['valor'], 2, ',', '.') ?></td>
-                    <td><a href="admin.php?excluir_proc=<?= $p['id'] ?>" onclick="return confirm('Remover procedimento?')" class="btn" style="background:#C62828;">Remover</a></td>
+                    <td>
+                        <button type="button" onclick="document.getElementById('edit-proc-<?= $p['id'] ?>').style.display = document.getElementById('edit-proc-<?= $p['id'] ?>').style.display === 'none' ? 'table-row' : 'none'" class="btn" style="background:#1565C0;">Editar</button>
+                        <a href="admin.php?excluir_proc=<?= $p['id'] ?>" onclick="return confirm('Remover procedimento?')" class="btn" style="background:#C62828;">Remover</a>
+                    </td>
+                </tr>
+                <tr id="edit-proc-<?= $p['id'] ?>" style="display:none; background:#FAF7F4;">
+                    <td colspan="5">
+                        <form method="POST" enctype="multipart/form-data" style="margin:0; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                            <input type="hidden" name="id_proc" value="<?= $p['id'] ?>">
+                            <input type="text" name="nome" value="<?= htmlspecialchars($p['nome']) ?>" required style="width:170px;">
+                            <input type="text" name="descricao" value="<?= htmlspecialchars($p['descricao']) ?>" required style="width:240px;">
+                            <input type="number" step="0.01" name="valor" value="<?= $p['valor'] ?>" required style="width:100px;">
+                            <input type="text" name="duracao" value="<?= htmlspecialchars($p['duracao']) ?>" required style="width:90px;">
+                            <input type="file" name="foto" accept="image/*" title="Trocar foto (opcional)" style="width:190px;">
+                            <button type="submit" name="editar_procedimento" class="btn" style="background:#2E7D32; padding:9px 14px;">Salvar</button>
+                        </form>
+                    </td>
                 </tr>
                 <?php endwhile; endif; ?>
             </tbody>
+
         </table>
     </div>
 
