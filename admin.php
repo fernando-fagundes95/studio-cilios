@@ -150,7 +150,7 @@ if (isset($_SESSION['logado_cilios'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Administrativo | Bella Lashes Studio</title>
+    <title>Painel Administrativo | Lumina Lashes Studio</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #FAF7F4; color: #3A2E2B; margin: 0; padding: 24px; }
         .login-wrap { display: flex; justify-content: center; align-items: center; height: 90vh; }
@@ -182,7 +182,7 @@ if (isset($_SESSION['logado_cilios'])) {
 <?php if (!isset($_SESSION['logado_cilios'])): ?>
     <div class="login-wrap">
         <form method="POST" class="login-box">
-            <h2>✨ Painel Bella Lashes</h2>
+            <h2>✨ Painel Lumina Lashes</h2>
             <?php if (isset($erro)) echo "<p style='color:red;font-size:13px;'>$erro</p>"; ?>
             <input type="text" name="usuario" placeholder="Usuário (admin)" required>
             <input type="password" name="senha" placeholder="Senha (1234)" required>
@@ -192,7 +192,7 @@ if (isset($_SESSION['logado_cilios'])) {
 <?php else: ?>
     <div class="top">
         <div>
-            <h1 style="margin:0; color:#B87D72; font-size: 26px;">✨ Bella Lashes — Painel da Especialista</h1>
+            <h1 style="margin:0; color:#B87D72; font-size: 26px;">✨ Lumina Lashes — Painel da Especialista</h1>
             <small style="color:#7D6D68;">Gestão completa de agendamentos, caixa e catálogo de serviços</small>
         </div>
         <div>

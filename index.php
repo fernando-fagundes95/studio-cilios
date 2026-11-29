@@ -58,7 +58,7 @@ while ($row = $res_bl->fetch_assoc()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bella Lashes Studio | Extensão de Cílios & Estética</title>
+    <title>Lumina Lashes Studio | Extensão de Cílios & Estética</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -69,7 +69,7 @@ while ($row = $res_bl->fetch_assoc()) {
 
     <header>
         <div class="nav-container">
-            <a href="#" class="logo">Bella Lashes <span>Studio & Estética</span></a>
+            <a href="#" class="logo">Lumina Lashes <span>Studio & Estética</span></a>
             <nav>
                 <a href="#inicio">Início</a>
                 <a href="#agendar">Agendar</a>
@@ -96,11 +96,11 @@ while ($row = $res_bl->fetch_assoc()) {
         </div>
         <div class="hero-img-box" style="background: linear-gradient(135deg, #F3E8E5 0%, #E3C7C0 100%); display:flex; align-items:center; justify-content:center;">
             <?php if (file_exists('img/capa.jpg')): ?>
-                <img src="img/capa.jpg" alt="Bella Lashes Studio">
+                <img src="img/capa.jpg" alt="Lumina Lashes Studio">
             <?php else: ?>
                 <div style="text-align:center; padding:30px; color:#8A564C;">
                     <div style="font-size:48px; margin-bottom:10px;">✨👁️✨</div>
-                    <h3 class="serif" style="font-size:32px;">Bella Lashes Studio</h3>
+                    <h3 class="serif" style="font-size:32px;">Lumina Lashes Studio</h3>
                     <p style="font-size:13px; margin:0 auto;">Salve sua foto favorita como <strong>img/capa.jpg</strong> para exibi-la aqui</p>
                 </div>
             <?php endif; ?>
@@ -271,7 +271,7 @@ while ($row = $res_bl->fetch_assoc()) {
     </section>
 
     <footer>
-        <p><strong>Bella Lashes Studio</strong> • Londrina - PR</p>
+        <p><strong>Lumina Lashes Studio</strong> • Londrina - PR</p>
         <p style="margin-top: 6px;">Desenvolvido por <strong>Fernando Fagundes</strong> | Full Stack Web Developer</p>
     </footer>
 
